@@ -1,0 +1,826 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎯 Clasificador de Árbol de Problemas - EMCALI</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #059669 0%, #047857 100%);
+            padding: 20px;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding-bottom: 30px;
+            border-bottom: 4px solid #dc2626;
+        }
+        
+        .game-logo {
+            background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%);
+            color: white;
+            padding: 15px 35px;
+            border-radius: 12px;
+            display: inline-block;
+            margin-bottom: 20px;
+            font-weight: bold;
+            font-size: 20px;
+            box-shadow: 0 4px 15px rgba(220, 38, 38, 0.3);
+        }
+        
+        .header h1 {
+            color: #065f46;
+            font-size: 42px;
+            margin-bottom: 15px;
+            font-weight: 700;
+        }
+        
+        .header p {
+            color: #64748b;
+            font-size: 18px;
+        }
+        
+        /* Panel de instrucciones */
+        .instructions {
+            background: linear-gradient(135deg, #e0f2fe 0%, #bae6fd 100%);
+            padding: 30px;
+            border-radius: 15px;
+            margin-bottom: 40px;
+            border-left: 6px solid #0284c7;
+        }
+        
+        .instructions h3 {
+            color: #0c4a6e;
+            margin-bottom: 15px;
+            font-size: 24px;
+        }
+        
+        .instructions p {
+            color: #075985;
+            font-size: 16px;
+            line-height: 1.7;
+            margin-bottom: 15px;
+        }
+        
+        .tip-box {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+        }
+        
+        .tip-box h4 {
+            color: #0c4a6e;
+            margin-bottom: 12px;
+            font-size: 18px;
+        }
+        
+        .tip-item {
+            display: flex;
+            align-items: flex-start;
+            margin-bottom: 12px;
+            padding: 10px;
+            border-radius: 8px;
+        }
+        
+        .tip-item.causa {
+            background: #fef3c7;
+            border-left: 4px solid #f59e0b;
+        }
+        
+        .tip-item.problema {
+            background: #fee2e2;
+            border-left: 4px solid #dc2626;
+        }
+        
+        .tip-item.efecto {
+            background: #dbeafe;
+            border-left: 4px solid #3b82f6;
+        }
+        
+        .tip-icon {
+            font-size: 24px;
+            margin-right: 12px;
+            min-width: 30px;
+        }
+        
+        .tip-text {
+            color: #475569;
+            font-size: 15px;
+            line-height: 1.6;
+        }
+        
+        /* Score panel */
+        .score-panel {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+        
+        .score-card {
+            padding: 20px;
+            border-radius: 12px;
+            text-align: center;
+            border: 3px solid;
+        }
+        
+        .score-card.correctas {
+            background: linear-gradient(135deg, #d1fae5 0%, #a7f3d0 100%);
+            border-color: #10b981;
+        }
+        
+        .score-card.incorrectas {
+            background: linear-gradient(135deg, #fee2e2 0%, #fecaca 100%);
+            border-color: #dc2626;
+        }
+        
+        .score-card.pendientes {
+            background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+            border-color: #f59e0b;
+        }
+        
+        .score-number {
+            font-size: 48px;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+        
+        .score-label {
+            font-size: 16px;
+            font-weight: 600;
+            opacity: 0.8;
+        }
+        
+        /* Área de juego */
+        .game-area {
+            margin-bottom: 40px;
+        }
+        
+        .statement-card {
+            background: #f8fafc;
+            padding: 30px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            border: 3px solid #e2e8f0;
+            transition: all 0.3s;
+        }
+        
+        .statement-card.correct {
+            border-color: #10b981;
+            background: linear-gradient(135deg, #d1fae5 0%, #a7f3d0 100%);
+        }
+        
+        .statement-card.incorrect {
+            border-color: #dc2626;
+            background: linear-gradient(135deg, #fee2e2 0%, #fecaca 100%);
+        }
+        
+        .statement-number {
+            background: #059669;
+            color: white;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 20px;
+            margin-bottom: 15px;
+        }
+        
+        .statement-text {
+            color: #1e3a8a;
+            font-size: 22px;
+            line-height: 1.6;
+            margin-bottom: 25px;
+            font-weight: 600;
+            padding: 20px;
+            background: white;
+            border-radius: 10px;
+        }
+        
+        .context-tag {
+            display: inline-block;
+            background: #e0f2fe;
+            color: #0c4a6e;
+            padding: 6px 15px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 15px;
+        }
+        
+        .options-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+        }
+        
+        .option-button {
+            padding: 25px;
+            border-radius: 15px;
+            border: 3px solid;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-align: center;
+            font-size: 18px;
+            font-weight: 700;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .option-button:hover:not(.disabled) {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+        }
+        
+        .option-button.disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        
+        .option-causa {
+            background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+            border-color: #f59e0b;
+            color: #78350f;
+        }
+        
+        .option-problema {
+            background: linear-gradient(135deg, #fee2e2 0%, #fecaca 100%);
+            border-color: #dc2626;
+            color: #991b1b;
+        }
+        
+        .option-efecto {
+            background: linear-gradient(135deg, #dbeafe 0%, #bfdbfe 100%);
+            border-color: #3b82f6;
+            color: #1e3a8a;
+        }
+        
+        .option-icon {
+            font-size: 36px;
+            display: block;
+            margin-bottom: 10px;
+        }
+        
+        /* Feedback */
+        .feedback {
+            margin-top: 20px;
+            padding: 20px;
+            border-radius: 12px;
+            display: none;
+            animation: slideIn 0.3s ease-out;
+        }
+        
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .feedback.correct {
+            background: linear-gradient(135deg, #d1fae5 0%, #a7f3d0 100%);
+            border-left: 6px solid #10b981;
+        }
+        
+        .feedback.incorrect {
+            background: linear-gradient(135deg, #fee2e2 0%, #fecaca 100%);
+            border-left: 6px solid #dc2626;
+        }
+        
+        .feedback h4 {
+            font-size: 20px;
+            margin-bottom: 12px;
+        }
+        
+        .feedback.correct h4 {
+            color: #065f46;
+        }
+        
+        .feedback.incorrect h4 {
+            color: #991b1b;
+        }
+        
+        .feedback p {
+            font-size: 16px;
+            line-height: 1.7;
+            color: #475569;
+        }
+        
+        .next-button {
+            background: linear-gradient(135deg, #059669 0%, #047857 100%);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            border-radius: 10px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 15px;
+            transition: all 0.3s;
+            box-shadow: 0 4px 12px rgba(5, 150, 105, 0.3);
+        }
+        
+        .next-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(5, 150, 105, 0.4);
+        }
+        
+        /* Resultado final */
+        .final-result {
+            display: none;
+            text-align: center;
+            padding: 50px;
+            background: linear-gradient(135deg, #d1fae5 0%, #a7f3d0 100%);
+            border-radius: 20px;
+            border: 4px solid #10b981;
+        }
+        
+        .final-result.show {
+            display: block;
+            animation: fadeIn 0.5s ease-in;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        .final-result h2 {
+            color: #065f46;
+            font-size: 42px;
+            margin-bottom: 20px;
+        }
+        
+        .final-score {
+            font-size: 72px;
+            font-weight: bold;
+            color: #059669;
+            margin: 20px 0;
+        }
+        
+        .performance-message {
+            font-size: 22px;
+            color: #065f46;
+            margin-bottom: 30px;
+            line-height: 1.6;
+        }
+        
+        .restart-button {
+            background: linear-gradient(135deg, #059669 0%, #047857 100%);
+            color: white;
+            border: none;
+            padding: 20px 50px;
+            border-radius: 12px;
+            font-size: 20px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 4px 15px rgba(5, 150, 105, 0.4);
+        }
+        
+        .restart-button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(5, 150, 105, 0.5);
+        }
+        
+        /* Progress bar */
+        .progress-container {
+            background: #e2e8f0;
+            height: 12px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            overflow: hidden;
+        }
+        
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, #059669 0%, #10b981 100%);
+            border-radius: 10px;
+            transition: width 0.5s ease;
+        }
+        
+        .progress-text {
+            text-align: center;
+            color: #64748b;
+            font-size: 14px;
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+        
+        @media (max-width: 1200px) {
+            .options-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .score-panel {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                padding: 20px;
+            }
+            
+            .header h1 {
+                font-size: 32px;
+            }
+            
+            .statement-text {
+                font-size: 18px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="game-logo">🎯 Juego Didáctico - Árbol de Problemas</div>
+            <h1>Clasificador de Causas, Problemas y Efectos</h1>
+            <p>Practica identificando los elementos del árbol de problemas con casos reales de EMCALI</p>
+        </div>
+
+        <div class="instructions">
+            <h3>📋 ¿Cómo funciona el juego?</h3>
+            <p>
+                Se te presentarán <strong>15 afirmaciones</strong> extraídas de casos reales de proyectos de EMCALI. 
+                Tu misión es clasificar correctamente cada afirmación como <strong>CAUSA</strong>, 
+                <strong>PROBLEMA PRINCIPAL</strong> o <strong>EFECTO</strong>.
+            </p>
+            
+            <div class="tip-box">
+                <h4>💡 Guía rápida para clasificar:</h4>
+                
+                <div class="tip-item causa">
+                    <span class="tip-icon">⬇️</span>
+                    <div class="tip-text">
+                        <strong>CAUSA:</strong> Es la RAÍZ, lo que genera el problema. Pregúntate: 
+                        <em>"¿Por qué existe este problema?"</em> - Va en la parte INFERIOR del árbol.
+                    </div>
+                </div>
+                
+                <div class="tip-item problema">
+                    <span class="tip-icon">🎯</span>
+                    <div class="tip-text">
+                        <strong>PROBLEMA PRINCIPAL:</strong> Es la situación NEGATIVA CENTRAL que queremos resolver. 
+                        Es lo que está MAL y afecta directamente a la población objetivo. Va en el CENTRO del árbol.
+                    </div>
+                </div>
+                
+                <div class="tip-item efecto">
+                    <span class="tip-icon">⬆️</span>
+                    <div class="tip-text">
+                        <strong>EFECTO:</strong> Es la CONSECUENCIA del problema. Pregúntate: 
+                        <em>"¿Qué pasa si el problema continúa?"</em> - Va en la parte SUPERIOR del árbol.
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="score-panel">
+            <div class="score-card correctas">
+                <div class="score-number" id="correctCount">0</div>
+                <div class="score-label">✅ Correctas</div>
+            </div>
+            <div class="score-card incorrectas">
+                <div class="score-number" id="incorrectCount">0</div>
+                <div class="score-label">❌ Incorrectas</div>
+            </div>
+            <div class="score-card pendientes">
+                <div class="score-number" id="remainingCount">15</div>
+                <div class="score-label">⏳ Pendientes</div>
+            </div>
+        </div>
+
+        <div class="progress-text">Progreso: <span id="progressText">0/15</span></div>
+        <div class="progress-container">
+            <div class="progress-bar" id="progressBar" style="width: 0%"></div>
+        </div>
+
+        <div class="game-area" id="gameArea">
+            <!-- Las preguntas se cargarán dinámicamente aquí -->
+        </div>
+
+        <div class="final-result" id="finalResult">
+            <h2>🎉 ¡Juego Completado!</h2>
+            <div class="final-score" id="finalScore">0/15</div>
+            <div class="performance-message" id="performanceMessage"></div>
+            <button class="restart-button" onclick="restartGame()">🔄 Jugar de Nuevo</button>
+        </div>
+    </div>
+
+    <script>
+        const statements = [
+            // CASO 1: Proyecto de sectorialización hidráulica Comuna 15
+            {
+                text: "Las tuberías de la red de distribución tienen más de 40 años de antigüedad y presentan fisuras",
+                correct: "causa",
+                context: "📍 Sectorialización - Comuna 15",
+                explanation: "Es una CAUSA porque explica POR QUÉ hay pérdidas de agua. La antigüedad y fisuras en tuberías son la raíz del problema."
+            },
+            {
+                text: "Existen pérdidas de agua potable del 45% en 5 barrios de la comuna 15 de Cali",
+                correct: "problema",
+                context: "📍 Sectorialización - Comuna 15",
+                explanation: "Es el PROBLEMA PRINCIPAL porque describe la situación negativa central que afecta directamente al servicio y a los usuarios."
+            },
+            {
+                text: "EMCALI deja de facturar $2,500 millones de pesos anuales por agua no contabilizada",
+                correct: "efecto",
+                context: "📍 Sectorialización - Comuna 15",
+                explanation: "Es un EFECTO porque es la CONSECUENCIA económica del problema de pérdidas. Responde a '¿Qué pasa por las pérdidas?'"
+            },
+            {
+                text: "No existe un sistema de macromedición que permita monitorear caudales en tiempo real",
+                correct: "causa",
+                context: "📍 Sectorialización - Comuna 15",
+                explanation: "Es una CAUSA porque la falta de medición es una razón POR LA CUAL no se pueden detectar y controlar las pérdidas."
+            },
+            {
+                text: "Los usuarios de los barrios afectados experimentan baja presión de agua en horas pico",
+                correct: "efecto",
+                context: "📍 Sectorialización - Comuna 15",
+                explanation: "Es un EFECTO directo de las pérdidas: cuando hay fugas, la presión disminuye. Es una consecuencia que afecta a los usuarios."
+            },
+            
+            // CASO 2: Modernización de redes eléctricas
+            {
+                text: "Las redes eléctricas del sector norte de Cali operan al 110% de su capacidad instalada",
+                correct: "problema",
+                context: "⚡ Modernización Eléctrica - Norte",
+                explanation: "Es el PROBLEMA PRINCIPAL: la sobrecarga de las redes es la situación negativa central que debe resolverse."
+            },
+            {
+                text: "La red eléctrica fue diseñada hace 30 años para una población 60% menor a la actual",
+                correct: "causa",
+                context: "⚡ Modernización Eléctrica - Norte",
+                explanation: "Es una CAUSA porque explica POR QUÉ las redes están sobrecargadas: fueron dimensionadas para menos usuarios."
+            },
+            {
+                text: "Se presentan en promedio 8 apagones mensuales que afectan a 25,000 usuarios",
+                correct: "efecto",
+                context: "⚡ Modernización Eléctrica - Norte",
+                explanation: "Es un EFECTO de la sobrecarga: los apagones son la CONSECUENCIA de operar por encima de la capacidad."
+            },
+            
+            // CASO 3: Expansión de fibra óptica
+            {
+                text: "El 35% de los hogares de Aguablanca no tienen acceso a internet de banda ancha",
+                correct: "problema",
+                context: "🌐 Fibra Óptica - Aguablanca",
+                explanation: "Es el PROBLEMA PRINCIPAL: la falta de acceso a internet es la situación negativa que afecta a esta población."
+            },
+            {
+                text: "La infraestructura actual de telecomunicaciones solo alcanza zonas céntricas y no se ha expandido a zonas de ladera",
+                correct: "causa",
+                context: "🌐 Fibra Óptica - Aguablanca",
+                explanation: "Es una CAUSA porque explica POR QUÉ no tienen acceso: la infraestructura no ha llegado a esas zonas."
+            },
+            {
+                text: "Los estudiantes de Aguablanca tienen bajo rendimiento académico por no poder acceder a educación virtual",
+                correct: "efecto",
+                context: "🌐 Fibra Óptica - Aguablanca",
+                explanation: "Es un EFECTO porque el bajo rendimiento es una CONSECUENCIA de no tener acceso a internet. Responde '¿qué pasa si no hay internet?'"
+            },
+            
+            // CASO 4: Optimización tratamiento agua potable
+            {
+                text: "La turbiedad del agua captada del río Cauca ha aumentado un 40% en los últimos 5 años debido a deforestación",
+                correct: "causa",
+                context: "💧 Tratamiento - Planta Puerto Mallarino",
+                explanation: "Es una CAUSA porque la mayor turbiedad es la RAZÓN por la cual se necesita más tratamiento y más químicos."
+            },
+            {
+                text: "El costo de químicos coagulantes para tratamiento de agua ha aumentado en $800 millones anuales",
+                correct: "efecto",
+                context: "💧 Tratamiento - Planta Puerto Mallarino",
+                explanation: "Es un EFECTO porque el aumento de costos es una CONSECUENCIA del agua más turbia que requiere más químicos."
+            },
+            {
+                text: "Los procesos de coagulación y floculación en la planta de Puerto Mallarino son ineficientes y requieren dosis excesivas de químicos",
+                correct: "problema",
+                context: "💧 Tratamiento - Planta Puerto Mallarino",
+                explanation: "Es el PROBLEMA PRINCIPAL: la ineficiencia del proceso es la situación central que debe mejorarse."
+            },
+            
+            // CASO 5: Reducción de pérdidas no técnicas
+            {
+                text: "El 18% de los usuarios en 3 comunas de Cali tienen conexiones irregulares ('colgados') que no pasan por el medidor",
+                correct: "causa",
+                context: "⚖️ Pérdidas No Técnicas - Comunas 13, 14, 15",
+                explanation: "Es una CAUSA porque las conexiones ilegales son la RAZÓN por la cual hay energía consumida pero no facturada."
+            },
+            {
+                text: "EMCALI registra pérdidas no técnicas de energía equivalentes a $4,200 millones de pesos al año",
+                correct: "problema",
+                context: "⚖️ Pérdidas No Técnicas - Comunas 13, 14, 15",
+                explanation: "Es el PROBLEMA PRINCIPAL: las pérdidas económicas por energía no facturada son la situación central negativa."
+            }
+        ];
+
+        let currentIndex = 0;
+        let correctAnswers = 0;
+        let incorrectAnswers = 0;
+        let gameFinished = false;
+
+        function shuffleArray(array) {
+            const newArray = [...array];
+            for (let i = newArray.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [newArray[i], newArray[j]] = [newArray[j], newArray[i]];
+            }
+            return newArray;
+        }
+
+        const shuffledStatements = shuffleArray(statements);
+
+        function loadStatement() {
+            if (currentIndex >= shuffledStatements.length) {
+                showFinalResult();
+                return;
+            }
+
+            const statement = shuffledStatements[currentIndex];
+            const gameArea = document.getElementById('gameArea');
+            
+            gameArea.innerHTML = `
+                <div class="statement-card" id="statementCard">
+                    <span class="statement-number">${currentIndex + 1}</span>
+                    <div class="context-tag">${statement.context}</div>
+                    <div class="statement-text">${statement.text}</div>
+                    
+                    <div class="options-grid">
+                        <div class="option-button option-causa" onclick="checkAnswer('causa')">
+                            <span class="option-icon">⬇️</span>
+                            <div>CAUSA</div>
+                            <div style="font-size: 14px; margin-top: 8px; opacity: 0.8;">¿Por qué existe?</div>
+                        </div>
+                        <div class="option-button option-problema" onclick="checkAnswer('problema')">
+                            <span class="option-icon">🎯</span>
+                            <div>PROBLEMA PRINCIPAL</div>
+                            <div style="font-size: 14px; margin-top: 8px; opacity: 0.8;">Situación negativa central</div>
+                        </div>
+                        <div class="option-button option-efecto" onclick="checkAnswer('efecto')">
+                            <span class="option-icon">⬆️</span>
+                            <div>EFECTO</div>
+                            <div style="font-size: 14px; margin-top: 8px; opacity: 0.8;">¿Qué consecuencias tiene?</div>
+                        </div>
+                    </div>
+                    
+                    <div class="feedback" id="feedback"></div>
+                </div>
+            `;
+
+            updateProgress();
+        }
+
+        function checkAnswer(selected) {
+            if (gameFinished) return;
+
+            const statement = shuffledStatements[currentIndex];
+            const correct = selected === statement.correct;
+            const statementCard = document.getElementById('statementCard');
+            const feedback = document.getElementById('feedback');
+            
+            // Deshabilitar botones
+            document.querySelectorAll('.option-button').forEach(btn => {
+                btn.classList.add('disabled');
+                btn.style.pointerEvents = 'none';
+            });
+
+            // Actualizar contadores
+            if (correct) {
+                correctAnswers++;
+                statementCard.classList.add('correct');
+                feedback.className = 'feedback correct';
+                feedback.innerHTML = `
+                    <h4>✅ ¡Correcto!</h4>
+                    <p>${statement.explanation}</p>
+                    <button class="next-button" onclick="nextStatement()">
+                        Siguiente Pregunta →
+                    </button>
+                `;
+            } else {
+                incorrectAnswers++;
+                statementCard.classList.add('incorrect');
+                feedback.className = 'feedback incorrect';
+                
+                const correctLabel = statement.correct === 'causa' ? 'CAUSA' : 
+                                    statement.correct === 'problema' ? 'PROBLEMA PRINCIPAL' : 'EFECTO';
+                
+                feedback.innerHTML = `
+                    <h4>❌ Incorrecto</h4>
+                    <p><strong>La respuesta correcta es: ${correctLabel}</strong></p>
+                    <p>${statement.explanation}</p>
+                    <button class="next-button" onclick="nextStatement()">
+                        Siguiente Pregunta →
+                    </button>
+                `;
+            }
+
+            feedback.style.display = 'block';
+            updateScores();
+        }
+
+        function nextStatement() {
+            currentIndex++;
+            loadStatement();
+        }
+
+        function updateScores() {
+            document.getElementById('correctCount').textContent = correctAnswers;
+            document.getElementById('incorrectCount').textContent = incorrectAnswers;
+            document.getElementById('remainingCount').textContent = shuffledStatements.length - (currentIndex + 1);
+        }
+
+        function updateProgress() {
+            const percentage = ((currentIndex + 1) / shuffledStatements.length) * 100;
+            document.getElementById('progressBar').style.width = percentage + '%';
+            document.getElementById('progressText').textContent = `${currentIndex + 1}/${shuffledStatements.length}`;
+        }
+
+        function showFinalResult() {
+            gameFinished = true;
+            document.getElementById('gameArea').style.display = 'none';
+            
+            const finalResult = document.getElementById('finalResult');
+            const percentage = (correctAnswers / shuffledStatements.length) * 100;
+            
+            document.getElementById('finalScore').textContent = `${correctAnswers}/${shuffledStatements.length}`;
+            
+            let message = '';
+            let emoji = '';
+            
+            if (percentage >= 90) {
+                emoji = '🏆';
+                message = '¡Excelente! Dominas perfectamente la diferencia entre causas, problemas y efectos. Estás listo para construir árboles de problemas complejos.';
+            } else if (percentage >= 75) {
+                emoji = '⭐';
+                message = '¡Muy bien! Tienes un buen entendimiento. Revisa los casos donde te equivocaste para perfeccionar tu técnica.';
+            } else if (percentage >= 60) {
+                emoji = '👍';
+                message = 'Buen trabajo. Vas por buen camino, pero necesitas practicar más. Repasa especialmente cómo diferenciar causas de efectos.';
+            } else {
+                emoji = '📚';
+                message = 'Necesitas reforzar estos conceptos. Te recomendamos repasar la teoría del árbol de problemas y practicar con más ejemplos.';
+            }
+            
+            document.getElementById('performanceMessage').innerHTML = `
+                <div style="font-size: 64px; margin-bottom: 20px;">${emoji}</div>
+                ${message}
+            `;
+            
+            finalResult.classList.add('show');
+        }
+
+        function restartGame() {
+            currentIndex = 0;
+            correctAnswers = 0;
+            incorrectAnswers = 0;
+            gameFinished = false;
+            
+            document.getElementById('finalResult').classList.remove('show');
+            document.getElementById('gameArea').style.display = 'block';
+            
+            // Re-shuffle
+            const newShuffled = shuffleArray(statements);
+            shuffledStatements.length = 0;
+            shuffledStatements.push(...newShuffled);
+            
+            updateScores();
+            loadStatement();
+        }
+
+        // Iniciar el juego al cargar la página
+        window.onload = function() {
+            loadStatement();
+        };
+    </script>
+</body>
+</html>
